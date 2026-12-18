@@ -20,7 +20,7 @@ if [[ -z "$NODE_BIN" ]]; then
 fi
 
 # Ensure the persistent Docker database is running and healthy before migrations.
-"$RELEASE/ops/start-postgres.sh" \
+bash "$RELEASE/ops/start-postgres.sh" \
   "$RELEASE/ops/postgres.compose.yml" \
   "$DEPLOY_PATH/shared/postgres.env"
 
