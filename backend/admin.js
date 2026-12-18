@@ -1,4 +1,4 @@
-const API='/api';
+const API=`${window.CC_API_BASE || ''}/api`; 
 const fields={
  careers:[['title','Title','text',true],['slug','URL slug','text',false],['location','Location','text'],['employmentType','Employment type','text'],['summary','Short summary','textarea'],['description','Description','textarea'],['requirements','Requirements','textarea'],['deadline','Application deadline','date'],['status','Status','select',['draft','open','closed']]],
  blogs:[['title','Title','text',true],['slug','URL slug','text'],['excerpt','Excerpt','textarea'],['body','Article body','textarea'],['author','Author','text'],['coverImage','Cover image URL','text'],['status','Status','select',['draft','published']]],
