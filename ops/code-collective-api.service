@@ -1,7 +1,7 @@
 [Unit]
 Description=Code Collective content API
-After=network.target postgresql.service
-Wants=postgresql.service
+After=network.target docker.service
+Requires=docker.service
 
 [Service]
 Type=simple
@@ -11,6 +11,7 @@ WorkingDirectory=/srv/code-collective/current/backend
 EnvironmentFile=/srv/code-collective/shared/backend.env
 Environment=NODE_ENV=production
 Environment=UPLOAD_DIR=/srv/code-collective/shared/uploads
+ExecStartPre=/usr/bin/docker compose --env-file /srv/code-collective/shared/postgres.env -f /srv/code-collective/current/ops/postgres.compose.yml up -d --wait
 ExecStart=/usr/bin/node src/server.js
 Restart=on-failure
 RestartSec=3
