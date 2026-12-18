@@ -40,6 +40,7 @@ jobs:
           rsync -a \
             --exclude='.git/' \
             --exclude='.github/' \
+            --exclude='release/' \
             --exclude='backend/.env' \
             --exclude='backend/uploads/' \
             --exclude='backend/node_modules/.cache/' \
