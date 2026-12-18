@@ -37,7 +37,7 @@
     try {
       const job = await request(`careers/${encodeURIComponent(slug)}`);
       document.title = `${job.title} | Careers | Code Collective`;
-      detail.innerHTML = `<a class="content-back" href="careers.html">← All opportunities</a>${job.coverImage ? `<img class="career-detail-cover" src="${escape(imageUrl(job.coverImage))}" alt="${escape(job.title)}">` : ''}<span class="content-meta">${escape(job.location)} · ${escape(job.employmentType)}</span><h1>${escape(job.title)}</h1><p>${escape(job.summary)}</p><h2>About the role</h2><div class="content-detail-body">${bodyText(job.description)}</div>${job.requirements ? `<div class="content-detail-body">${bodyText(job.requirements)}</div>` : ''}<form id="career-application-form" class="career-form"><h2>Apply for this role</h2><label>Full name<input name="fullName" autocomplete="name" required maxlength="160"></label><label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label><label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="60"></label><label>Why do you want this role?<textarea name="coverLetter" rows="5" maxlength="10000" required></textarea></label><p class="application-file-hint">Provide either a PDF resume or a portfolio link. One is required.</p><label>Portfolio link<input name="portfolioUrl" type="url" placeholder="https://your-portfolio.example" maxlength="500"></label><label>Resume (PDF, max 8 MB)<input name="resume" type="file" accept="application/pdf,.pdf"></label><button class="btn btn-primary" type="submit">Send application</button><p id="career-application-message" role="status"></p></form>`;
+      detail.innerHTML = `<a class="content-back" href="careers.html">← All opportunities</a>${job.coverImage ? `<img class="career-detail-cover" src="${escape(imageUrl(job.coverImage))}" alt="${escape(job.title)}">` : ''}<span class="content-meta">${escape(job.location)} · ${escape(job.employmentType)}</span><h1>${escape(job.title)}</h1><p>${escape(job.summary)}</p><h2>About the role</h2><div class="content-detail-body">${bodyText(job.description)}</div>${job.requirements ? `<div class="content-detail-body">${bodyText(job.requirements)}</div>` : ''}<form id="career-application-form" class="career-form"><h2>Apply for this role</h2><label>Full name<input name="fullName" autocomplete="name" placeholder="e.g. Thoko Banda" required maxlength="160"></label><label>Email<input name="email" type="email" autocomplete="email" placeholder="e.g. thoko@example.com" required maxlength="254"></label><label>Phone<input name="phone" type="tel" autocomplete="tel" placeholder="e.g. +265 991 234 567" maxlength="60"></label><label>Why do you want this role?<textarea name="coverLetter" rows="5" maxlength="10000" placeholder="Tell us what interests you about this role and what you would bring to the team." required></textarea></label><p class="application-file-hint">Provide either a PDF resume or a portfolio link. One is required.</p><label>Portfolio link<input name="portfolioUrl" type="url" placeholder="https://your-portfolio.example" maxlength="500"></label><label>Resume (PDF, max 8 MB)<input name="resume" type="file" accept="application/pdf,.pdf"></label><button class="btn btn-primary" type="submit">Send application</button><p id="career-application-message" role="status"></p></form>`;
       const form = document.querySelector('#career-application-form');
       form.addEventListener('submit', async event => {
         event.preventDefault();
@@ -46,7 +46,15 @@
         status.textContent = 'Sending…';
         try {
           const result = await request(`careers/${encodeURIComponent(job.slug)}/applications`, { method:'POST', body:new FormData(form) });
-          status.textContent = result.message; form.reset();
+          form.reset();
+          const dialog = document.createElement('div');
+          dialog.className = 'application-success-overlay';
+          dialog.innerHTML = `<section class="application-success" role="dialog" aria-modal="true" aria-labelledby="application-success-title"><button class="application-success-close" type="button" aria-label="Close confirmation">×</button><span class="application-success-mark" aria-hidden="true">✓</span><p class="section-eyebrow">Application sent</p><h2 id="application-success-title">You’re in the running!</h2><p>${escape(result.message || 'Your application has been received. Thank you for your interest.')}</p><button class="btn btn-primary application-success-done" type="button">Done</button></section>`;
+          document.body.append(dialog);
+          const close = () => { dialog.remove(); form.querySelector('input[name="fullName"]').focus(); };
+          dialog.querySelectorAll('.application-success-close,.application-success-done').forEach(button => button.addEventListener('click', close));
+          dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
+          dialog.querySelector('.application-success-done').focus();
         } catch (error) { status.textContent = error.message; }
       });
     } catch (error) { showError(error, detail); }

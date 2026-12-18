@@ -173,7 +173,11 @@ app.post('/api/public/careers/:slug/applications',rateLimit({windowMs:60*60*1000
   } catch(error) { next(error); }
 });
 app.get('/api/admin/applications',requireAdmin,async(_req,res,next)=>{
-  try {const result=await pool.query('SELECT a.id,a.career_id AS "careerId",c.title AS "careerTitle",a.full_name AS "fullName",a.email,a.phone,a.cover_letter AS "coverLetter",a.portfolio_url AS "portfolioUrl",(a.resume_path IS NOT NULL) AS "hasResume",a.created_at AS "createdAt" FROM career_applications a JOIN careers c ON c.id=a.career_id ORDER BY a.created_at DESC');res.json(result.rows);}
+  try {const result=await pool.query('SELECT a.id,a.career_id AS "careerId",c.title AS "careerTitle",a.full_name AS "fullName",a.email,a.phone,a.cover_letter AS "coverLetter",a.portfolio_url AS "portfolioUrl",(a.resume_path IS NOT NULL) AS "hasResume",a.status,a.created_at AS "createdAt" FROM career_applications a JOIN careers c ON c.id=a.career_id ORDER BY a.created_at DESC');res.json(result.rows);}
+  catch(error){next(error);}
+});
+app.put('/api/admin/applications/:id/status',requireSameOrigin,requireAdmin,async(req,res,next)=>{
+  try { const allowed=['new','reviewing','shortlisted','rejected','hired']; const status=clean(req.body?.status,20); if(!allowed.includes(status))return res.status(400).json({error:'Choose a valid application status.'}); const result=await pool.query('UPDATE career_applications SET status=$1 WHERE id=$2 RETURNING id,status',[status,req.params.id]); if(!result.rowCount)return res.status(404).json({error:'Application not found.'}); res.json(result.rows[0]); }
   catch(error){next(error);}
 });
 app.get('/api/admin/applications/:id/resume',requireAdmin,async(req,res,next)=>{
