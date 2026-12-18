@@ -945,3 +945,5 @@ html { scroll-behavior: smooth; scroll-snap-type: none; }
 .career-detail-cover { display:block;width:100%;height:clamp(180px,28vw,320px);object-fit:cover;border-radius:var(--radius-lg);margin:1.25rem 0; }
 .career-load-error { padding:1rem 1.2rem;border:1px solid #efcaca;border-radius:var(--radius-md);background:#fff7f7;color:#842626; }
 @media(max-width:650px){.career-card{grid-template-columns:1fr}.career-card .career-cover{height:190px}}
+/* Preserve native hidden state for dynamic listing/detail swaps. */
+[hidden] { display:none !important; }
