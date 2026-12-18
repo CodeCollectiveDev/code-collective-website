@@ -1,0 +1,65 @@
+name: Build and deploy to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+      VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install production API dependencies
+        working-directory: backend
+        run: npm install --omit=dev
+
+      - name: Assemble release
+        run: |
+          mkdir -p release
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='backend/.env' \
+            --exclude='backend/uploads/' \
+            --exclude='backend/node_modules/.cache/' \
+            ./ release/
+
+      - name: Configure SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -o BatchMode=yes "$VPS_USER@$VPS_HOST" "mkdir -p '$VPS_DEPLOY_PATH/releases/${GITHUB_SHA}' '$VPS_DEPLOY_PATH/shared/uploads/private' '$VPS_DEPLOY_PATH/shared/uploads/public'"
+
+      - name: Upload release
+        run: |
+          rsync -az --delete -e 'ssh -o BatchMode=yes' release/ \
+            "$VPS_USER@$VPS_HOST:$VPS_DEPLOY_PATH/releases/$GITHUB_SHA/"
+
+      - name: Activate release
+        run: |
+          ssh -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
+            "bash -s -- '$VPS_DEPLOY_PATH' '$GITHUB_SHA'" < ops/activate-release.sh

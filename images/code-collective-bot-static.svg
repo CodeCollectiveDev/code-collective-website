@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 0 460 620">
+<style>
+  /* ---------- page (demo only, drop this part on your site) ---------- */
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f5f8f1; font-family: Montserrat, Arial, sans-serif; }
+  .demo { display: grid; justify-items: center; gap: 12px; padding: 16px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 460px; }
+  nav button { font: 600 14px Montserrat, Arial, sans-serif; color: #143564; background: #fff; border: 2px solid #143564; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  nav button[aria-pressed="true"] { background: #143564; color: #fff; }
+  nav button:focus-visible { outline: 3px solid #7dc242; outline-offset: 2px; }
+
+  /* ---------- bot wrapper + speech bubble ---------- */
+  .cc-wrap { position: relative; width: min(420px, 92vw); padding-top: 56px; }
+  .cc-bubble { position: absolute; top: 0; left: 50%; transform: translateX(-50%) scale(.9); opacity: 0; white-space: nowrap; background: #fff; color: #143564; border: 2px solid #143564; border-radius: 14px; padding: 8px 14px; font: 600 15px Montserrat, Arial, sans-serif; transition: opacity .25s, transform .25s; pointer-events: none; }
+  .cc-bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; background: #fff; border-right: 2px solid #143564; border-bottom: 2px solid #143564; transform: translateX(-50%) rotate(45deg); }
+  .cc-bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  /* ---------- bot ---------- */
+  #cc-bot { --rua: 50deg; --rfa: -55deg; --lua: 50deg; --lfa: -55deg;
+            width: 100%; height: auto; display: block; overflow: visible; cursor: pointer; outline-offset: 6px; }
+  #cc-bot:focus-visible { outline: 3px solid #7dc242; border-radius: 12px; }
+
+  /* arm joints: upper arm (ua) rotates at the shoulder, forearm (fa) at the elbow */
+  #cc-bot .ua, #cc-bot .fa { transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
+  #cc-bot .arm-r .ua { transform: rotate(var(--rua)); --b: var(--rua); }
+  #cc-bot .arm-r .fa { transform: rotate(var(--rfa)); }
+  #cc-bot .arm-l .ua { transform: rotate(var(--lua)); --b: var(--lua); }
+  #cc-bot .arm-l .fa { transform: rotate(var(--lfa)); }
+  #cc-bot .hand-fist { display: none; }
+  #cc-bot .float { transform-origin: 200px 400px; animation: bob 4s ease-in-out infinite; }
+  #cc-bot .head { transform-origin: 200px 306px; transition: transform .6s cubic-bezier(.3, 1.5, .5, 1); }
+
+  /* pose targets */
+  #cc-bot[data-pose="wave"]   { --rua: -50deg; --rfa: -40deg; }
+  #cc-bot[data-pose="thumbs"] { --rua: 20deg;  --rfa: -110deg; }
+  #cc-bot[data-pose="think"]  { --rua: -30deg; --rfa: -125deg; }
+  #cc-bot[data-pose="type"]   { --rua: 70deg;  --rfa: 88deg; --lua: 70deg; --lfa: 88deg; }
+  #cc-bot[data-pose="dance"]  { --rfa: -30deg; --lfa: -30deg; }
+  #cc-bot[data-pose="wow"]    { --rua: -35deg; --rfa: -45deg; --lua: -35deg; --lfa: -45deg; }
+  #cc-bot[data-pose="sleep"]  { --rua: 80deg;  --rfa: 10deg;  --lua: 80deg;  --lfa: 10deg; }
+
+  /* faces */
+  #cc-bot .face { display: none; }
+  #cc-bot:is([data-pose="idle"], [data-pose="wave"], [data-pose="dance"]) .f-happy,
+  #cc-bot[data-pose="thumbs"] .f-wink,
+  #cc-bot[data-pose="think"] .f-think,
+  #cc-bot[data-pose="wow"] .f-wow,
+  #cc-bot[data-pose="sleep"] .f-sleep,
+  #cc-bot[data-pose="type"] .f-code { display: inline; }
+  #cc-bot .f-happy .eyes { transform-origin: 200px 210px; animation: blink 5s infinite; }
+  #cc-bot .bar { transform-box: fill-box; transform-origin: left center; animation: typeline 2.6s ease-in-out infinite; }
+  #cc-bot .cursor { animation: cursor 0.8s steps(1) infinite; }
+  #cc-bot .scan { animation: scan 3s linear infinite; }
+
+  /* hands + props */
+  #cc-bot[data-pose="thumbs"] .arm-r .hand-open { display: none; }
+  #cc-bot[data-pose="thumbs"] .arm-r .hand-fist { display: inline; }
+  #cc-bot .laptop { opacity: 0; transform: translateY(16px); transition: opacity .4s, transform .5s; }
+  #cc-bot[data-pose="type"] .laptop { opacity: 1; transform: none; }
+  #cc-bot .fx { opacity: 0; transition: opacity .3s; }
+  #cc-bot[data-pose="sleep"] .fx-z, #cc-bot[data-pose="dance"] .fx-note, #cc-bot[data-pose="wow"] .fx-wow { opacity: 1; }
+
+  /* head tilts */
+  #cc-bot[data-pose="think"] .head  { transform: rotate(-6deg); }
+  #cc-bot[data-pose="sleep"] .head  { transform: rotate(12deg); }
+  #cc-bot[data-pose="thumbs"] .head { transform: rotate(3deg); }
+
+  /* motion */
+  #cc-bot[data-pose="idle"] .ua { animation: sway 4s ease-in-out infinite; }
+  #cc-bot[data-pose="wave"] .arm-r .fa { animation: wave .6s ease-in-out infinite; }
+  #cc-bot[data-pose="type"] .arm-r .fa { animation: tapR .22s ease-in-out infinite alternate; }
+  #cc-bot[data-pose="type"] .arm-l .fa { animation: tapL .22s ease-in-out infinite alternate .11s; }
+  #cc-bot[data-pose="dance"] .float { animation: hop .5s ease-in-out infinite alternate; }
+  #cc-bot[data-pose="dance"] .arm-r .ua { animation: danceA .5s ease-in-out infinite alternate; }
+  #cc-bot[data-pose="dance"] .arm-l .ua { animation: danceA .5s ease-in-out infinite alternate-reverse; }
+  #cc-bot[data-pose="dance"] .head { animation: headSway 1s ease-in-out infinite; }
+  #cc-bot[data-pose="wow"] .float { animation: jump .9s ease-in-out infinite; }
+  #cc-bot[data-pose="sleep"] .float { animation: breathe 5s ease-in-out infinite; }
+  #cc-bot .fx-z text { animation: floatUp 2.4s ease-in-out infinite; }
+  #cc-bot .fx-z text:nth-child(2) { animation-delay: .5s; }
+  #cc-bot .fx-z text:nth-child(3) { animation-delay: 1s; }
+  #cc-bot .fx-note text { animation: floatUp 1.6s ease-in-out infinite; }
+  #cc-bot .fx-note text:nth-child(2) { animation-delay: .6s; }
+  #cc-bot .fx-wow text { animation: shake .3s linear infinite; }
+
+  @keyframes bob      { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+  @keyframes hop      { from { transform: translateY(0) rotate(-2deg) } to { transform: translateY(-14px) rotate(2deg) } }
+  @keyframes jump     { 0%,60%,100% { transform: translateY(0) } 30% { transform: translateY(-26px) } }
+  @keyframes breathe  { 0%,100% { transform: translateY(0) } 50% { transform: translateY(3px) } }
+  @keyframes sway     { 0%,100% { transform: rotate(calc(var(--b) - 4deg)) } 50% { transform: rotate(calc(var(--b) + 4deg)) } }
+  @keyframes wave     { 0%,100% { transform: rotate(calc(var(--rfa) - 22deg)) } 50% { transform: rotate(calc(var(--rfa) + 22deg)) } }
+  @keyframes tapR     { from { transform: rotate(calc(var(--rfa) - 7deg)) } to { transform: rotate(calc(var(--rfa) + 7deg)) } }
+  @keyframes tapL     { from { transform: rotate(calc(var(--lfa) - 7deg)) } to { transform: rotate(calc(var(--lfa) + 7deg)) } }
+  @keyframes danceA   { from { transform: rotate(-75deg) } to { transform: rotate(35deg) } }
+  @keyframes headSway { 0%,100% { transform: rotate(-7deg) } 50% { transform: rotate(7deg) } }
+  @keyframes blink    { 0%,92%,100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+  @keyframes typeline { 0% { transform: scaleX(0) } 40%,85% { transform: scaleX(1) } 100% { transform: scaleX(0) } }
+  @keyframes cursor   { 0%,50% { opacity: 1 } 51%,100% { opacity: 0 } }
+  @keyframes scan     { from { transform: translateY(-70px) } to { transform: translateY(90px) } }
+  @keyframes floatUp  { 0% { transform: translateY(8px); opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(-16px); opacity: 0 } }
+  @keyframes shake    { 0%,100% { transform: translateX(-1.5px) } 50% { transform: translateX(1.5px) } }
+
+  @media (prefers-reduced-motion: reduce) {
+    #cc-bot *, .cc-bubble { animation: none !important; transition: none !important; }
+  }
+</style>
+
+      <defs>
+        <linearGradient id="cc-pedestal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e4e2"/><stop offset="1" stop-color="#a9a9a7"/></linearGradient>
+        <linearGradient id="cc-pedestalTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f2"/><stop offset="1" stop-color="#cfcfcd"/></linearGradient>
+        <linearGradient id="cc-casing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f1ef"/><stop offset="0.6" stop-color="#d6d6d3"/><stop offset="1" stop-color="#b8b8b5"/></linearGradient>
+        <linearGradient id="cc-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dcdf"/><stop offset="1" stop-color="#7d8388"/></linearGradient>
+        <linearGradient id="cc-jacket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26335a"/><stop offset="1" stop-color="#162040"/></linearGradient>
+        <linearGradient id="cc-vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9e04a"/><stop offset="1" stop-color="#8fc12f"/></linearGradient>
+        <linearGradient id="cc-slash" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="10">
+          <stop offset="0" stop-color="#143564"/><stop offset="0.45" stop-color="#143564"/><stop offset="0.7" stop-color="#7dc242"/>
+        </linearGradient>
+        <radialGradient id="cc-screen" cx="0.5" cy="0.4" r="0.7"><stop offset="0" stop-color="#1b1b1b"/><stop offset="1" stop-color="#050505"/></radialGradient>
+        <filter id="cc-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="cc-shadow" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+        <clipPath id="cc-clip"><rect x="140" y="144" width="120" height="120" rx="18"/></clipPath>
+        <!-- open robot hand (fingers point along +x) -->
+        <g id="cc-hand">
+          <rect x="-14" y="-12" width="28" height="24" rx="7" fill="url(#cc-metal)"/>
+          <g fill="url(#cc-metal)" stroke="#6b7076" stroke-width="1">
+            <rect x="10" y="-14" width="30" height="7" rx="3.5"/>
+            <rect x="12" y="-5" width="34" height="7" rx="3.5"/>
+            <rect x="10" y="4" width="30" height="7" rx="3.5"/>
+            <rect x="-6" y="10" width="20" height="7" rx="3.5" transform="rotate(35 -6 10)"/>
+          </g>
+        </g>
+        <!-- thumbs-up fist (thumb points along +x) -->
+        <g id="cc-fist">
+          <rect x="-14" y="-12" width="32" height="26" rx="9" fill="url(#cc-metal)" stroke="#6b7076" stroke-width="1"/>
+          <path d="M2 -4 H16 M2 3 H16" stroke="#6b7076" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="10" y="-22" width="34" height="11" rx="5.5" fill="url(#cc-metal)" stroke="#6b7076" stroke-width="1"/>
+        </g>
+      </defs>
+
+      <!-- ground shadow + pedestal -->
+      <ellipse cx="200" cy="590" rx="130" ry="14" fill="#000" opacity="0.25" filter="url(#cc-shadow)"/>
+      <path d="M70 548 L70 572 Q70 592 200 592 Q330 592 330 572 L330 548 Z" fill="url(#cc-pedestal)"/>
+      <ellipse cx="200" cy="548" rx="130" ry="26" fill="url(#cc-pedestalTop)"/>
+      <ellipse cx="200" cy="546" rx="104" ry="19" fill="#d8d8d6" opacity="0.7"/>
+
+      <g class="float">
+        <!-- legs + shoes -->
+        <rect x="160" y="470" width="30" height="70" rx="8" fill="#1a2447"/>
+        <rect x="210" y="470" width="30" height="70" rx="8" fill="#1a2447"/>
+        <path d="M152 540 Q152 524 172 524 L192 524 Q196 540 196 546 Q196 552 170 552 Q152 552 152 540Z" fill="#1c2540"/>
+        <path d="M204 546 Q204 540 208 524 L228 524 Q248 524 248 540 Q248 552 230 552 Q204 552 204 546Z" fill="#1c2540"/>
+        <path d="M156 548 H194 M206 548 H244" stroke="#9ed03b" stroke-width="5" stroke-linecap="round"/>
+
+        <!-- torso -->
+        <path d="M122 350 Q122 330 150 326 L250 326 Q278 330 278 350 L284 478 Q200 492 116 478Z" fill="url(#cc-jacket)"/>
+        <path d="M168 330 L232 330 L228 470 L172 470Z" fill="#a9d640"/>
+        <path d="M140 336 L176 330 L186 472 L136 468Z" fill="url(#cc-vest)"/>
+        <path d="M260 336 L224 330 L214 472 L264 468Z" fill="url(#cc-vest)"/>
+        <path d="M176 330 L186 472 M224 330 L214 472" stroke="#162040" stroke-width="3" fill="none"/>
+
+        <!-- vest logo -->
+        <g transform="translate(150 372)">
+          <g transform="scale(0.24)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+            <path d="M48 10 A40 40 0 0 0 42 90" stroke="#143564"/>
+            <path d="M58 10 A40 40 0 0 1 49 90" stroke="#7dc242"/>
+            <path d="M43 90 L56 10" stroke="url(#cc-slash)"/>
+            <path d="M40 27 Q33 27 33 34 L33 44 Q33 50 23 51 Q33 52 33 58 L33 68 Q33 75 40 75" stroke="#143564" stroke-width="5"/>
+            <path d="M60 27 Q67 27 67 34 L67 44 Q67 50 77 51 Q67 52 67 58 L67 68 Q67 75 60 75" stroke="#7dc242" stroke-width="5"/>
+          </g>
+          <text x="12" y="32" font-family="Montserrat, Arial, sans-serif" font-size="6.5" font-weight="700" fill="#1a2447" text-anchor="middle">CODE</text>
+          <text x="12" y="39" font-family="Montserrat, Arial, sans-serif" font-size="4.5" fill="#1a2447" text-anchor="middle">COLLECTIVE</text>
+        </g>
+        <text x="244" y="452" font-family="Montserrat, Arial, sans-serif" font-size="5" font-weight="700" fill="#1a2447" text-anchor="middle">LET THERE</text>
+        <text x="244" y="459" font-family="Montserrat, Arial, sans-serif" font-size="5" font-weight="700" fill="#1a2447" text-anchor="middle">BE CODE</text>
+
+        <!-- neck -->
+        <rect x="178" y="300" width="44" height="34" rx="6" fill="#8e9398"/>
+
+        <!-- head -->
+        <g class="head">
+          <path d="M118 140 Q118 112 146 112 L254 112 Q282 112 282 140 L286 262 Q286 306 244 306 L156 306 Q114 306 114 262Z" fill="url(#cc-casing)"/>
+          <path d="M128 150 Q128 124 150 122" stroke="#fff" stroke-width="4" fill="none" opacity="0.6" stroke-linecap="round"/>
+          <rect x="134" y="138" width="132" height="132" rx="22" fill="#0b0b0b"/>
+          <rect x="140" y="144" width="120" height="120" rx="18" fill="url(#cc-screen)"/>
+          <g clip-path="url(#cc-clip)"><rect class="scan" x="140" y="150" width="120" height="22" fill="#9ae23b" opacity="0.06"/></g>
+          <path d="M150 156 Q165 150 190 152" stroke="#fff" stroke-width="3" fill="none" opacity="0.18" stroke-linecap="round"/>
+
+          <!-- faces: only one shows at a time, chosen by the pose -->
+          <g filter="url(#cc-glow)" fill="none" stroke="#a6ee3f" stroke-linecap="round" stroke-linejoin="round">
+            <g class="face f-happy">
+              <g class="eyes" stroke-width="4"><path d="M168 214 Q180 200 192 214"/><path d="M208 214 Q220 200 232 214"/></g>
+              <path d="M172 232 L228 232 Q226 258 200 258 Q174 258 172 232Z" fill="#a6ee3f" stroke-width="3"/>
+            </g>
+            <g class="face f-wink" stroke-width="4">
+              <path d="M168 214 Q180 200 192 214"/><path d="M230 204 L212 212 L230 220"/>
+              <path d="M172 232 L228 232 Q226 258 200 258 Q174 258 172 232Z" fill="#a6ee3f" stroke-width="3"/>
+            </g>
+            <g class="face f-think">
+              <circle cx="182" cy="204" r="5.5" fill="#a6ee3f" stroke="none"/><circle cx="220" cy="204" r="5.5" fill="#a6ee3f" stroke="none"/>
+              <path d="M184 244 Q200 236 218 247" stroke-width="4"/>
+            </g>
+            <g class="face f-wow">
+              <circle cx="182" cy="208" r="9" stroke-width="3"/><circle cx="218" cy="208" r="9" stroke-width="3"/>
+              <circle cx="182" cy="208" r="3.5" fill="#a6ee3f" stroke="none"/><circle cx="218" cy="208" r="3.5" fill="#a6ee3f" stroke="none"/>
+              <ellipse cx="200" cy="246" rx="10" ry="13" fill="#a6ee3f" stroke="none"/>
+            </g>
+            <g class="face f-sleep" stroke-width="4">
+              <path d="M168 208 Q180 218 192 208"/><path d="M208 208 Q220 218 232 208"/>
+              <path d="M190 242 Q200 248 210 242"/>
+            </g>
+            <g class="face f-code" fill="#a6ee3f" stroke="none">
+              <rect class="bar" x="156" y="166" width="46" height="7" rx="3.5" style="animation-delay:0s"/>
+              <rect class="bar" x="170" y="182" width="66" height="7" rx="3.5" style="animation-delay:.25s"/>
+              <rect class="bar" x="170" y="198" width="40" height="7" rx="3.5" style="animation-delay:.5s"/>
+              <rect class="bar" x="156" y="214" width="78" height="7" rx="3.5" style="animation-delay:.75s"/>
+              <rect class="bar" x="170" y="230" width="54" height="7" rx="3.5" style="animation-delay:1s"/>
+              <rect class="cursor" x="156" y="244" width="8" height="12" rx="1"/>
+            </g>
+          </g>
+          <circle cx="178" cy="289" r="3" fill="#9a9a97"/><circle cx="190" cy="289" r="3" fill="#9a9a97"/><circle cx="222" cy="289" r="4" fill="#a6ee3f"/>
+        </g>
+
+        <!-- right arm (viewer's right): shoulder pivot at 272,360 -->
+        <g class="arm-r" transform="translate(272 360)">
+          <g class="ua">
+            <rect x="-8" y="-11" width="68" height="22" rx="11" fill="url(#cc-jacket)"/>
+            <g transform="translate(56 0)">
+              <g class="fa">
+                <rect x="-6" y="-10" width="52" height="20" rx="10" fill="url(#cc-jacket)"/>
+                <rect x="34" y="-10" width="14" height="20" rx="4" fill="#2d3a63"/>
+                <g transform="translate(52 0)"><use class="hand-open" href="#cc-hand"/><use class="hand-fist" href="#cc-fist"/></g>
+              </g>
+            </g>
+          </g>
+        </g>
+        <!-- left arm: same arm, mirrored -->
+        <g transform="translate(400 0) scale(-1 1)">
+          <g class="arm-l" transform="translate(272 360)">
+            <g class="ua">
+              <rect x="-8" y="-11" width="68" height="22" rx="11" fill="url(#cc-jacket)"/>
+              <g transform="translate(56 0)">
+                <g class="fa">
+                  <rect x="-6" y="-10" width="52" height="20" rx="10" fill="url(#cc-jacket)"/>
+                  <rect x="34" y="-10" width="14" height="20" rx="4" fill="#2d3a63"/>
+                  <g transform="translate(52 0)"><use href="#cc-hand"/></g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- laptop (typing pose) -->
+        <g class="laptop">
+          <rect x="140" y="428" width="120" height="58" rx="7" fill="#cfd2d6" stroke="#9aa0a6" stroke-width="2"/>
+          <text x="200" y="465" font-family="Montserrat, Arial, sans-serif" font-size="20" font-weight="700" fill="#143564" text-anchor="middle">{ }</text>
+          <rect x="130" y="486" width="140" height="7" rx="3.5" fill="#aeb2b7"/>
+        </g>
+
+        <!-- effects -->
+        <g class="fx fx-z" font-family="Montserrat, Arial, sans-serif" font-weight="700" fill="#143564">
+          <text x="300" y="120" font-size="22">z</text><text x="322" y="96" font-size="28">z</text><text x="348" y="68" font-size="34">Z</text>
+        </g>
+        <g class="fx fx-note" font-size="30" fill="#7dc242">
+          <text x="50" y="190">♪</text><text x="338" y="170" fill="#143564">♫</text>
+        </g>
+        <g class="fx fx-wow" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="40" fill="#7dc242">
+          <text x="70" y="140">!</text><text x="326" y="140">!</text>
+        </g>
+      </g>
+    
+</svg>

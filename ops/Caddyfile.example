@@ -1,0 +1,10 @@
+codecollective.example.com {
+    encode zstd gzip
+
+    @backend path /api/* /uploads/*
+    reverse_proxy @backend 127.0.0.1:3000
+
+    root * /srv/code-collective/current
+    try_files {path} {path}/ =404
+    file_server
+}

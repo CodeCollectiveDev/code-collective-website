@@ -1,0 +1,23 @@
+[Unit]
+Description=Code Collective content API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=ccdeploy
+Group=ccdeploy
+WorkingDirectory=/srv/code-collective/current/backend
+EnvironmentFile=/srv/code-collective/shared/backend.env
+Environment=NODE_ENV=production
+Environment=UPLOAD_DIR=/srv/code-collective/shared/uploads
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/code-collective/shared/uploads
+
+[Install]
+WantedBy=multi-user.target
