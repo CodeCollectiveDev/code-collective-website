@@ -154,24 +154,30 @@ app.post('/api/admin/uploads', requireSameOrigin, requireAdmin, memoryUpload.sin
 const resumeUpload=multer({storage:multer.memoryStorage(),limits:{fileSize:8*1024*1024,files:1}});
 app.post('/api/public/careers/:slug/applications',rateLimit({windowMs:60*60*1000,limit:8,standardHeaders:'draft-7',legacyHeaders:false}),resumeUpload.single('resume'),async(req,res,next)=>{
   try {
-    const {fullName,email,phone,coverLetter}=req.body || {};
+    const {fullName,email,phone,coverLetter,portfolioUrl}=req.body || {};
     if (!clean(fullName,160) || !/^\S+@\S+\.\S+$/.test(clean(email,254))) return res.status(400).json({error:'Enter your name and a valid email address.'});
-    if (!req.file) return res.status(400).json({error:'Attach your CV as a PDF.'});
-    const type=await fileTypeFromBuffer(req.file.buffer);
-    if (!type || type.mime!=='application/pdf') return res.status(415).json({error:'CV must be a PDF file.'});
+    const safePortfolio=clean(portfolioUrl,500);
+    if (safePortfolio && !/^https?:\/\//i.test(safePortfolio)) return res.status(400).json({error:'Portfolio link must start with http:// or https://.'});
+    if (!req.file && !safePortfolio) return res.status(400).json({error:'Add either a PDF resume or a portfolio link.'});
+    let filename=null;
+    if (req.file) {
+      const type=await fileTypeFromBuffer(req.file.buffer);
+      if (!type || type.mime!=='application/pdf') return res.status(415).json({error:'Resume must be a PDF file.'});
+      filename=`${randomUUID()}.pdf`;
+    }
     const career=await pool.query("SELECT id FROM careers WHERE slug=$1 AND status='open' AND (deadline IS NULL OR deadline>=CURRENT_DATE)",[req.params.slug]);
     if (!career.rowCount) return res.status(404).json({error:'This vacancy is no longer accepting applications.'});
-    const filename=`${randomUUID()}.pdf`;await writeFile(path.join(privateDir,filename),req.file.buffer,{flag:'wx'});
-    await pool.query('INSERT INTO career_applications(career_id,full_name,email,phone,cover_letter,resume_path) VALUES($1,$2,$3,$4,$5,$6)',[career.rows[0].id,clean(fullName,160),clean(email,254).toLowerCase(),clean(phone,60),clean(coverLetter,10000),filename]);
+    if (filename) await writeFile(path.join(privateDir,filename),req.file.buffer,{flag:'wx'});
+    await pool.query('INSERT INTO career_applications(career_id,full_name,email,phone,cover_letter,portfolio_url,resume_path) VALUES($1,$2,$3,$4,$5,$6,$7)',[career.rows[0].id,clean(fullName,160),clean(email,254).toLowerCase(),clean(phone,60),clean(coverLetter,10000),safePortfolio,filename]);
     res.status(201).json({message:'Application received. Thank you for your interest.'});
   } catch(error) { next(error); }
 });
 app.get('/api/admin/applications',requireAdmin,async(_req,res,next)=>{
-  try {const result=await pool.query('SELECT a.id,a.career_id AS "careerId",c.title AS "careerTitle",a.full_name AS "fullName",a.email,a.phone,a.cover_letter AS "coverLetter",a.created_at AS "createdAt" FROM career_applications a JOIN careers c ON c.id=a.career_id ORDER BY a.created_at DESC');res.json(result.rows);}
+  try {const result=await pool.query('SELECT a.id,a.career_id AS "careerId",c.title AS "careerTitle",a.full_name AS "fullName",a.email,a.phone,a.cover_letter AS "coverLetter",a.portfolio_url AS "portfolioUrl",(a.resume_path IS NOT NULL) AS "hasResume",a.created_at AS "createdAt" FROM career_applications a JOIN careers c ON c.id=a.career_id ORDER BY a.created_at DESC');res.json(result.rows);}
   catch(error){next(error);}
 });
 app.get('/api/admin/applications/:id/resume',requireAdmin,async(req,res,next)=>{
-  try {const result=await pool.query('SELECT resume_path FROM career_applications WHERE id=$1',[req.params.id]);if(!result.rowCount)return res.status(404).json({error:'Application not found.'});const data=await readFile(path.join(privateDir,result.rows[0].resume_path));res.type('application/pdf').set('Content-Disposition','attachment; filename="candidate-cv.pdf"').send(data);}
+  try {const result=await pool.query('SELECT resume_path FROM career_applications WHERE id=$1',[req.params.id]);if(!result.rowCount)return res.status(404).json({error:'Application not found.'});if(!result.rows[0].resume_path)return res.status(404).json({error:'This application has no uploaded resume.'});const data=await readFile(path.join(privateDir,result.rows[0].resume_path));res.type('application/pdf').set('Content-Disposition','attachment; filename="candidate-cv.pdf"').send(data);}
   catch(error){next(error);}
 });
 app.delete('/api/admin/applications/:id',requireSameOrigin,requireAdmin,async(req,res,next)=>{

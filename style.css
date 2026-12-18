@@ -939,3 +939,4 @@ html { scroll-behavior: smooth; scroll-snap-type: none; }
 @media(min-width:900px){.nav-links{gap:1rem}}
 #projects-list.project-carousel { display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;overflow:visible;padding:0; }
 @media(max-width:899px){.nav-links{gap:.75rem;font-size:.9rem}}
+.application-file-hint{margin:0;color:var(--muted);font-size:.92rem}
