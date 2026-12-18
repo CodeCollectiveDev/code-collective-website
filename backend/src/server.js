@@ -49,7 +49,7 @@ const slugify = (v) => clean(v, 180).toLowerCase().normalize('NFKD').replace(/[\
 const schemas = {
   blogs: { table: 'blog_posts', fields: { title:['title',180], slug:['slug',180], excerpt:['excerpt',600], body:['body',50000], coverImage:['cover_image',500], author:['author',120], status:['status',20] }, required:['title'], slugFrom:'title', statuses:['draft','published'] },
   projects: { table: 'projects', fields: { title:['title',180], slug:['slug',180], summary:['summary',700], body:['body',50000], coverImage:['cover_image',500], category:['category',120], technologies:['technologies',30], displayOrder:['display_order',null], status:['status',20] }, required:['title'], slugFrom:'title', statuses:['draft','published'] },
-  careers: { table: 'careers', fields: { title:['title',180], slug:['slug',180], location:['location',160], employmentType:['employment_type',100], summary:['summary',700], description:['description',30000], requirements:['requirements',30000], deadline:['deadline',20], status:['status',20] }, required:['title'], slugFrom:'title', statuses:['draft','open','closed'] },
+  careers: { table: 'careers', fields: { title:['title',180], slug:['slug',180], location:['location',160], employmentType:['employment_type',100], coverImage:['cover_image',500], summary:['summary',700], description:['description',30000], requirements:['requirements',30000], deadline:['deadline',20], status:['status',20] }, required:['title'], slugFrom:'title', statuses:['draft','open','closed'] },
 };
 function payloadFor(type, body, create = false) {
   const schema = schemas[type];
@@ -70,7 +70,7 @@ function payloadFor(type, body, create = false) {
   if (result.slug === '') throw new Error('A valid URL slug is required.');
   return result;
 }
-const aliases = { blog_posts: 'id,title,slug,excerpt,body,cover_image AS "coverImage",author,status,created_at AS "createdAt",updated_at AS "updatedAt",published_at AS "publishedAt"', projects:'id,title,slug,summary,body,cover_image AS "coverImage",category,technologies,display_order AS "displayOrder",status,created_at AS "createdAt",updated_at AS "updatedAt",published_at AS "publishedAt"', careers:'id,title,slug,location,employment_type AS "employmentType",summary,description,requirements,deadline,status,created_at AS "createdAt",updated_at AS "updatedAt",published_at AS "publishedAt"' };
+const aliases = { blog_posts: 'id,title,slug,excerpt,body,cover_image AS "coverImage",author,status,created_at AS "createdAt",updated_at AS "updatedAt",published_at AS "publishedAt"', projects:'id,title,slug,summary,body,cover_image AS "coverImage",category,technologies,display_order AS "displayOrder",status,created_at AS "createdAt",updated_at AS "updatedAt",published_at AS "publishedAt"', careers:'id,title,slug,location,employment_type AS "employmentType",cover_image AS "coverImage",summary,description,requirements,deadline,status,created_at AS "createdAt",updated_at AS "updatedAt",published_at AS "publishedAt"' };
 const publicOrder = { blogs:'published_at DESC', projects:'display_order ASC,published_at DESC', careers:'published_at DESC' };
 
 app.get('/api/health', (_req,res) => res.json({ ok:true }));

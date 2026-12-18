@@ -1,8 +1,8 @@
 const API=`${window.CC_API_BASE || ''}/api`; 
 const fields={
  careers:[['title','Title','text',true],['slug','URL slug','text',false],['location','Location','text'],['employmentType','Employment type','text'],['summary','Short summary','textarea'],['description','Description','textarea'],['requirements','Requirements','textarea'],['deadline','Application deadline','date'],['status','Status','select',['draft','open','closed']]],
- blogs:[['title','Title','text',true],['slug','URL slug','text'],['excerpt','Excerpt','textarea'],['body','Article body','textarea'],['author','Author','text'],['coverImage','Cover image URL','text'],['status','Status','select',['draft','published']]],
- projects:[['title','Title','text',true],['slug','URL slug','text'],['summary','Short summary','textarea'],['body','Project details','textarea'],['category','Category','text'],['technologies','Technologies (comma separated)','text'],['displayOrder','Display order','number'],['coverImage','Cover image URL','text'],['status','Status','select',['draft','published']]],
+ blogs:[['title','Title','text',true],['slug','URL slug','text'],['excerpt','Excerpt','textarea'],['body','Article body','textarea'],['author','Author','text'],['status','Status','select',['draft','published']]],
+ projects:[['title','Title','text',true],['slug','URL slug','text'],['summary','Short summary','textarea'],['body','Project details','textarea'],['category','Category','text'],['technologies','Technologies (comma separated)','text'],['displayOrder','Display order','number'],['status','Status','select',['draft','published']]],
 };
 const labels={careers:'Careers',blogs:'Blog posts',projects:'Projects'};
 const $=(selector)=>document.querySelector(selector);
@@ -20,8 +20,8 @@ function renderFields(item={}){
   else {control=document.createElement('input');control.type=type;control.value=item[key]??'';if(type==='date'&&control.value)control.value=String(control.value).slice(0,10);}
   control.name=key;if(requiredOrOptions===true)control.required=true;wrapper.append(control);form.append(wrapper);
  }
- if(state.type!=='careers'){
-  const image=document.createElement('label');image.textContent='Upload cover image (JPEG, PNG, WebP or GIF; max 5 MB)';const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,image/gif';input.name='imageFile';image.append(input);form.append(image);
+ {
+  const image=document.createElement('label');image.textContent='Upload cover image (JPEG, PNG, WebP or GIF; max 5 MB)';const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,image/gif';input.name='imageFile';image.append(input);if(item.coverImage){const preview=document.createElement('img');preview.src=item.coverImage;preview.alt='Current cover image';preview.className='admin-image-preview';image.append(preview);}form.append(image);
  }
  const actions=document.createElement('div');actions.className='admin-form-actions';actions.innerHTML='<button class="btn btn-primary" type="submit">Save</button><button class="btn btn-light" type="button" id="cancel-edit">Cancel</button>';
  if(state.editing){const del=document.createElement('button');del.className='btn btn-danger';del.type='button';del.textContent='Delete';del.id='delete-item';actions.append(del);}

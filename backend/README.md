@@ -26,7 +26,7 @@ Public read endpoints: `GET /api/public/blogs[/:slug]`, `GET /api/public/project
 
 Admin endpoints use the session cookie: `POST /api/admin/login`, `POST /api/admin/logout`, `GET /api/admin/me`; each content type has list/create/update/delete routes under `/api/admin/{blogs,projects,careers}`. Images upload to `/api/admin/uploads` (JPEG, PNG, WebP, GIF; 5 MB maximum). Applications are listed at `/api/admin/applications`; resumes can only be downloaded by an authenticated admin.
 
-Content status is `draft`/`published` for blogs and projects, and `draft`/`open`/`closed` for careers. Public endpoints return only published content/open vacancies. Slugs are stable public URLs.
+Career listings support a cover image uploaded from the CMS. The deploy migration adds this field to existing databases. Content status is `draft`/`published` for blogs and projects, and `draft`/`open`/`closed` for careers. Public endpoints return only published content/open vacancies. Slugs are stable public URLs.
 
 ## GitHub Actions deployment
 

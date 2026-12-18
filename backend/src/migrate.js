@@ -1,6 +1,12 @@
 import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
 import { pool } from './db.js';
-const sql = await readFile(new URL('../sql/001_init.sql', import.meta.url), 'utf8');
-try { await pool.query(sql); console.log('Database schema is ready.'); }
+const migrations = ['001_init.sql', '002_career_images.sql'];
+try {
+  for (const migration of migrations) {
+    const sql = await readFile(new URL(`../sql/${migration}`, import.meta.url), 'utf8');
+    await pool.query(sql);
+  }
+  console.log('Database schema is ready.');
+}
 finally { await pool.end(); }
