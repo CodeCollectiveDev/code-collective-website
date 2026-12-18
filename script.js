@@ -156,7 +156,7 @@ if (teamWheel) {
         selectTeamMember(activeIndex + 1, true);
     });
 
-    const initialIndex = Math.floor((teamMembers.length - 1) / 2);
+    const initialIndex = 0;
     selectTeamMember(initialIndex);
     const initialMember = teamMembers[initialIndex];
     const initialMemberCenter =
