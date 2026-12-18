@@ -46,7 +46,7 @@ Generate a dedicated deploy key locally with `ssh-keygen -t ed25519 -C github-co
 
 ### One-time VPS preparation
 
-1. Create a restricted `ccdeploy` user and install its SSH public key. Install Node.js 20+, PostgreSQL, Caddy, `rsync`, and `curl`.
+1. Create a restricted `ccdeploy` user and install its SSH public key. Install Node.js 20+ system-wide so `node` is available to non-interactive SSH sessions and systemd (an nvm-only install for an interactive shell is not enough), PostgreSQL, Caddy, `rsync`, and `curl`. Confirm with `sudo -u ccdeploy node --version` and set `ExecStart` in the systemd unit to the path from `command -v node`.
 2. Create `/srv/code-collective/{releases,shared/uploads/private,shared/uploads/public}` and make `ccdeploy` the owner. The account needs write access to this deployment tree.
 3. Create the production PostgreSQL database and role. Save the connection string, a random JWT secret (at least 32 characters), and the public site origin in `/srv/code-collective/shared/backend.env`. Use this format:
 

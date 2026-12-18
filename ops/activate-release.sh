@@ -12,8 +12,15 @@ mkdir -p "$DEPLOY_PATH/shared/uploads/private" "$DEPLOY_PATH/shared/uploads/publ
 ln -sfn "$DEPLOY_PATH/shared/backend.env" "$RELEASE/backend/.env"
 ln -sfn "$DEPLOY_PATH/shared/uploads" "$RELEASE/backend/uploads"
 
+# Use a system-wide Node.js binary available to non-interactive SSH and systemd.
+NODE_BIN=$(command -v node || true)
+if [[ -z "$NODE_BIN" ]]; then
+  printf 'Node.js was not found in PATH for the SSH deploy account. Install Node.js 20+ system-wide and ensure `node` is available to both SSH and systemd.\n' >&2
+  exit 127
+fi
+
 # Apply schema changes before switching the live release.
-(cd "$RELEASE/backend" && node src/migrate.js)
+(cd "$RELEASE/backend" && "$NODE_BIN" src/migrate.js)
 
 rollback() {
   status=$?
