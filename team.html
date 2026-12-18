@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team | Code Collective</title>
+    <meta name="description" content="Meet the Code Collective team building digital solutions for Malawi.">
+    <meta property="og:title" content="Team | Code Collective">
+    <meta property="og:description" content="Meet the Code Collective team building digital solutions for Malawi.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://codecollective-tech.netlify.app/team.html">
+    <meta property="og:image" content="https://codecollective-tech.netlify.app/images/desktophero.jpeg">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Team | Code Collective">
+    <meta name="twitter:description" content="Meet the Code Collective team building digital solutions for Malawi.">
+    <meta name="twitter:image" content="https://codecollective-tech.netlify.app/images/desktophero.jpeg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-bar">
+            <a class="brand" href="index.html">
+                <img src="images/logo.png" alt="Code Collective Logo" class="brand-logo">
+                <span class="brand-text">
+                    <span class="brand-code">Code</span>
+                    <span class="brand-collective">Collective</span>
+                </span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="team.html" aria-current="page">Team</a>
+                <a href="services.html">Services</a>
+                <a href="projects.html">Projects</a>
+                <a href="pricing.html">Pricing</a>
+                <a href="contact.html">Contact</a>
+            </nav>
+
+            <details class="nav-toggle">
+                <summary>Menu</summary>
+                <div class="nav-panel" aria-label="Mobile">
+                    <a href="index.html">Home</a>
+                    <a href="about.html">About</a>
+                    <a href="team.html" aria-current="page">Team</a>
+                    <a href="services.html">Services</a>
+                    <a href="projects.html">Projects</a>
+                    <a href="pricing.html">Pricing</a>
+                    <a href="contact.html">Contact</a>
+                </div>
+            </details>
+        </div>
+    </header>
+
+    <main>
+        <section id="team" class="section section-muted team-section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <p class="section-eyebrow">Meet the Team</p>
+                    <h1 class="section-title">People Behind the Code</h1>
+                    <p class="section-lead">
+                        A team of leaders, engineers, and creatives working together to build digital solutions for Malawi.
+                    </p>
+                </div>
+
+                <div class="team-wheel" role="region" aria-label="Scrollable team portraits">
+                    <button class="team-member is-active" type="button" data-team-name="Joshua Lobeni" data-team-role="Founder &amp; Chief Executive" aria-pressed="true">
+                        <img src="images/team/1.Joshua_Lobeni_Founder%20%26%20Chief%20Executive.jpeg" alt="Joshua Lobeni">
+                        <span class="team-member-name">Joshua Lobeni</span>
+                    </button>
+                    <button class="team-member" type="button" data-team-name="Patrick Solomon" data-team-role="Chief Technical Officer" aria-pressed="false">
+                        <img src="images/team/2.Patrick_Solomon_Chief%20Technical%20Officer.jpeg" alt="Patrick Solomon">
+                        <span class="team-member-name">Patrick Solomon</span>
+                    </button>
+                    <button class="team-member" type="button" data-team-name="Mike Kamanga" data-team-role="CFO &amp; Full Stack Engineer" aria-pressed="false">
+                        <img src="images/team/3.Mike_Kamanga_%20CFO%20%26%20Full%20Stack%20Engineer.jpeg" alt="Mike Kamanga">
+                        <span class="team-member-name">Mike Kamanga</span>
+                    </button>
+                    <button class="team-member" type="button" data-team-name="Deborah Ndalahoma" data-team-role="Marketing" aria-pressed="false">
+                        <img src="images/team/4.Deborah_Ndalahoma_Marketing.jpeg" alt="Deborah Ndalahoma">
+                        <span class="team-member-name">Deborah Ndalahoma</span>
+                    </button>
+                    <button class="team-member" type="button" data-team-name="Gilbert Pondamali" data-team-role="Graphic Designer" aria-pressed="false">
+                        <img src="images/team/5.Gilbert_Pondamali_Graphic%20Designer.jpeg" alt="Gilbert Pondamali">
+                        <span class="team-member-name">Gilbert Pondamali</span>
+                    </button>
+                    <button class="team-member" type="button" data-team-name="Fatsani Chistime" data-team-role="Frontend Developer" aria-pressed="false">
+                        <img src="images/team/6.%20Fatsani_Chistime_Frontend%20Developer.jpeg" alt="Fatsani Chistime">
+                        <span class="team-member-name">Fatsani Chistime</span>
+                    </button>
+                </div>
+
+                <div class="team-profile" aria-live="polite" aria-atomic="true">
+                    <h2 id="team-active-name">Joshua Lobeni</h2>
+                    <p id="team-active-role">Founder &amp; Chief Executive</p>
+                </div>
+
+                <div class="team-controls" aria-label="Team member controls">
+                    <div class="team-progress" id="team-progress" role="progressbar" aria-label="Team member position" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+                        <span id="team-progress-fill"></span>
+                    </div>
+                    <button class="team-control" type="button" data-team-previous aria-label="Previous team member" disabled>&larr;</button>
+                    <button class="team-control" type="button" data-team-next aria-label="Next team member">&rarr;</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <a class="brand" href="index.html">
+                    <img src="images/logo.png" alt="Code Collective Logo" class="brand-logo">
+                    <span class="brand-text">
+                        <span class="brand-code">Code</span>
+                        <span class="brand-collective">Collective</span>
+                    </span>
+                </a>
+                <p class="footer-text">
+                    A youth-led tech studio turning complex challenges into elegant
+                    digital solutions. Building the future of Malawi, one line of code at a time.
+                </p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="team.html" aria-current="page">Team</a>
+                <a href="services.html">Services</a>
+                <a href="projects.html">Projects</a>
+                <a href="pricing.html">Pricing</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <div>
+                <h4>Services</h4>
+                <a href="services.html">Web Development</a>
+                <a href="services.html">Mobile Apps</a>
+                <a href="services.html">Information Systems</a>
+                <a href="services.html">Brand &amp; Design</a>
+                <a href="services.html">Content &amp; SEO</a>
+            </div>
+            <div>
+                <h4>Social</h4>
+                <a href="#">LinkedIn</a>
+                <a href="#">Instagram</a>
+                <a href="#">GitHub</a>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; 2026 Code Collective. All rights reserved.</p>
+            <p>Blantyre, Malawi.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

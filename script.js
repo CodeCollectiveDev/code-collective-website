@@ -58,6 +58,113 @@ document.addEventListener("click", (event) => {
     }
 });
 
+const teamWheel = document.querySelector(".team-wheel");
+
+if (teamWheel) {
+    const teamMembers = Array.from(teamWheel.querySelectorAll(".team-member"));
+    const activeName = document.querySelector("#team-active-name");
+    const activeRole = document.querySelector("#team-active-role");
+    const progress = document.querySelector("#team-progress");
+    const progressFill = document.querySelector("#team-progress-fill");
+    const previousButton = document.querySelector("[data-team-previous]");
+    const nextButton = document.querySelector("[data-team-next]");
+    let activeIndex = -1;
+    let scrollFrame = null;
+
+    const selectTeamMember = (index, shouldScroll = false) => {
+        const member = teamMembers[index];
+        if (!member) {
+            return;
+        }
+
+        activeIndex = index;
+        teamMembers.forEach((teamMember, memberIndex) => {
+            const isActive = memberIndex === index;
+            teamMember.classList.toggle("is-active", isActive);
+            teamMember.setAttribute("aria-pressed", String(isActive));
+        });
+
+        activeName.textContent = member.dataset.teamName;
+        activeRole.textContent = member.dataset.teamRole;
+        progress.setAttribute("aria-valuenow", String(index + 1));
+        progressFill.style.width = `${((index + 1) / teamMembers.length) * 100}%`;
+        previousButton.disabled = index === 0;
+        nextButton.disabled = index === teamMembers.length - 1;
+
+        if (shouldScroll) {
+            member.scrollIntoView({
+                behavior: prefersReducedMotion ? "auto" : "smooth",
+                block: "nearest",
+                inline: "center",
+            });
+        }
+    };
+
+    const selectCenteredMember = () => {
+        const wheelCenter = teamWheel.getBoundingClientRect().left + teamWheel.clientWidth / 2;
+        const centeredIndex = teamMembers.reduce((closestIndex, member, index) => {
+            const memberCenter = member.getBoundingClientRect().left + member.offsetWidth / 2;
+            const closestCenter =
+                teamMembers[closestIndex].getBoundingClientRect().left +
+                teamMembers[closestIndex].offsetWidth / 2;
+            return Math.abs(memberCenter - wheelCenter) < Math.abs(closestCenter - wheelCenter)
+                ? index
+                : closestIndex;
+        }, 0);
+
+        selectTeamMember(centeredIndex);
+    };
+
+    teamMembers.forEach((member, index) => {
+        member.addEventListener("click", () => selectTeamMember(index, true));
+    });
+
+    teamWheel.addEventListener(
+        "scroll",
+        () => {
+            if (scrollFrame !== null) {
+                cancelAnimationFrame(scrollFrame);
+            }
+            scrollFrame = requestAnimationFrame(() => {
+                scrollFrame = null;
+                selectCenteredMember();
+            });
+        },
+        { passive: true }
+    );
+
+    teamWheel.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+            return;
+        }
+
+        const direction = event.key === "ArrowRight" ? 1 : -1;
+        const nextIndex = activeIndex + direction;
+        if (nextIndex < 0 || nextIndex >= teamMembers.length) {
+            return;
+        }
+
+        event.preventDefault();
+        selectTeamMember(nextIndex, true);
+        teamMembers[nextIndex].focus({ preventScroll: true });
+    });
+
+    previousButton.addEventListener("click", () => {
+        selectTeamMember(activeIndex - 1, true);
+    });
+    nextButton.addEventListener("click", () => {
+        selectTeamMember(activeIndex + 1, true);
+    });
+
+    const initialIndex = Math.floor((teamMembers.length - 1) / 2);
+    selectTeamMember(initialIndex);
+    const initialMember = teamMembers[initialIndex];
+    const initialMemberCenter =
+        initialMember.getBoundingClientRect().left + initialMember.offsetWidth / 2;
+    const wheelCenter = teamWheel.getBoundingClientRect().left + teamWheel.clientWidth / 2;
+    teamWheel.scrollLeft += initialMemberCenter - wheelCenter;
+}
+
 // Contact Form Email Integration
 const contactForm = document.getElementById("contact-form");
 
